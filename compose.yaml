@@ -1,0 +1,47 @@
+secrets:
+  coiledcoin2_rpc_user:
+    environment: CLC2_RPC_USER
+  coiledcoin2_rpc_password:
+    environment: CLC2_RPC_PASSWORD
+
+services:
+  coiledcoin2:
+    image: ghcr.io/arqop/coiledcoin2:32.0.1-arqop1
+    platform: linux/amd64
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 2m
+    user: "10001:10001"
+    secrets:
+      - source: coiledcoin2_rpc_user
+        target: rpc_user
+      - source: coiledcoin2_rpc_password
+        target: rpc_password
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "8370:8370/tcp"
+    volumes:
+      - ./coiledcoin2-data:/var/lib/coiledcoin2
+    networks:
+      default: {}
+      coiledcoin2_rpc_backend:
+        ipv4_address: 10.240.66.2
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/coiledcoin2-cli", "-datadir=/var/lib/coiledcoin2", "-conf=/etc/coiledcoin2/coiledcoin2.conf", "getblockchaininfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  default:
+    name: arqop-stack_coiledcoin2
+    external: true
+  coiledcoin2_rpc_backend:
+    name: arqop-stack_coiledcoin2_rpc_backend
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: "10.240.66.0/24"

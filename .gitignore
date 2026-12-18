@@ -1,0 +1,8 @@
+# Keep private node data and local runtime artifacts out of Git.
+coiledcoin2-data/
+.env
+.env.*
+!.env.example
+*.dat
+*.log
+*.pid
