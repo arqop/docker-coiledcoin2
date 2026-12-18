@@ -15,6 +15,7 @@ rpc_password=$(read_secret /run/secrets/rpc_password)
 
 cat > /etc/coiledcoin2/coiledcoin2.conf <<EOF
 server=1
+wallet=arqop-pool
 listen=1
 bind=0.0.0.0:8370
 discover=0
